@@ -32,6 +32,7 @@ const ICON = {
   cal: 'M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z',
   play: 'M320-200v-560l440 280-440 280Z',
   pause: 'M520-200v-560h240v560H520Zm-320 0v-560h240v560H200Z',
+  stop: 'M240-240v-480h480v480H240Z',
   check: 'M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z',
   more: 'M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z',
   add: 'M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z',
@@ -311,12 +312,12 @@ function finishTimer() {
   S.active = null; saveActive();
   return rec;
 }
-async function completeTimer() {
+// 정지: 공부 기록만 남겨요. 섹션 체크는 직접 ✓를 눌러서 해요.
+function stopTimer() {
   const a = S.active; if (!a) return;
   const rec = finishTimer();
   render();
-  if (a.taskId) await taskOp(() => completeTask({ id: a.taskId, listId: a.listId }));
-  snack(rec ? `${a.section || a.task} 완료 · ${hms(rec.ms)}` : '완료');
+  snack(rec ? `기록했어요 · ${hms(rec.ms)}` : '정지했어요');
 }
 
 function addRecord(task, section, a, b) {
@@ -459,7 +460,7 @@ function taskView() {
       <div style="display:flex;gap:8px">${a.seg[a.seg.length - 1][1] === 0
         ? `<button class="btn tonal" data-act="pause">${icon('pause')}일시정지</button>`
         : `<button class="btn tonal" data-act="resume">${icon('play')}다시 시작</button>`}
-        <button class="btn filled" data-act="complete">${icon('check')}완료</button></div></div>` : ''}
+        <button class="btn filled" data-act="stop">${icon('stop')}정지</button></div></div>` : ''}
     ${S.groups.map((g0) => {
       // 오늘 탭은 매일 새로 시작해요: 기한이 오늘이거나 없는 섹션만. 지난 건 기록에 남아요.
       const tk = dayKey(Date.now()), vis = (x) => !x.due || x.due === tk;
@@ -710,7 +711,7 @@ function action(act) {
     case 'addLink': return linkDialog(null);
     case 'pause': return pauseTimer();
     case 'resume': return resumeTimer();
-    case 'complete': return completeTimer();
+    case 'stop': return stopTimer();
     case 'add': return addDialog();
     case 'addDday': return ddayDialog(null);
     case 'editGoal': return openDialog(`<h2>하루 목표</h2><div class="timepair">
