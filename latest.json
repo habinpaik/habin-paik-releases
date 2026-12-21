@@ -1,6 +1,6 @@
 {
-  "versionCode": 14,
-  "versionName": "1.13",
-  "notes": "사설: 동아·한겨레 바로잡기, 오피니언에서만 표시, 제목 링크 없앰 / 지면보기 타일, +는 뉴스에만",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-14.apk"
+  "versionCode": 15,
+  "versionName": "1.14",
+  "notes": "캘린더 '공부' 버튼 이름을 'Task'로",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-15.apk"
 }
