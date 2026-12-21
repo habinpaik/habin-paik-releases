@@ -52,7 +52,8 @@ const S = {
   plan: ls.get('plan', { goal: 0, ddays: [] }),
   records: ls.get('records', []),      // [{t, s, a, b, ms, seg, id}]
   deleted: ls.get('deleted', []),
-  active: ls.get('active', null),      // {task, section, listId, taskId, seg: [[s, e]]}
+  active: ls.get('active', null),
+  editorials: ls.get('editorials', {}), // 폰 앱이 받아서 올린 사설 제목 {chosun: [{t, u, time}]}      // {task, section, listId, taskId, seg: [[s, e]]}
   calStart: null, calEvents: [], calLoaded: null,
   openDone: {},
 };
@@ -207,6 +208,9 @@ async function syncAll() {
     changed = (await syncLww('news.json', 'news', (v) => { S.news = v; ls.set('news', v); })) || changed;
     changed = (await syncLww('plan.json', 'plan', (v) => { S.plan = { goal: v.goal || 0, ddays: v.ddays || [] }; ls.set('plan', S.plan); })) || changed;
     changed = (await syncRecords()) || changed;
+    // 사설 제목은 폰 앱이 신문사에서 받아 올려요(브라우저는 신문사 사이트를 직접 못 읽어요).
+    const ed = await readBlob('editorials.json').catch(() => null);
+    if (ed) { const v = JSON.parse(ed.text); if (JSON.stringify(v) !== JSON.stringify(S.editorials)) { S.editorials = v; ls.set('editorials', v); changed = true; } }
     if (changed) render();
   } catch (e) { reportError(e); } finally { syncing = false; }
 }
@@ -391,13 +395,21 @@ function connectView() {
 function newsView() {
   const links = S.news || [];
   const host = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
+  const PAPERS = { 'chosun.com': 'chosun', 'joongang.co.kr': 'joongang', 'donga.com': 'donga', 'khan.co.kr': 'khan', 'hani.co.kr': 'hani', 'hankookilbo.com': 'hankook', 'hankyung.com': 'hankyung' };
+  const paper = (u) => { const h = host(u); const k = Object.keys(PAPERS).find((d) => h === d || h.endsWith('.' + d)); return k && PAPERS[k]; };
+  const todayKey = new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' });
+  const eds = (x) => (S.editorials[paper(x.url)] || []).map((e) => {
+    const old = new Date(e.time).toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }) !== todayKey;
+    return `<a class="ed ${old ? 'old' : ''}" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>`;
+  }).join('');
   const col = (c) => {
     const l = links.filter((x) => x.cat === c);
+    const locked = c === CATS[0]; // 오피니언은 고정이에요.
     return `<div><div class="col-title">${esc(c)}</div><div class="seg" data-cat="${esc(c)}">${l.map((x) => `
-      <div class="row click" draggable="true" data-link="${x.id}">
+      <div class="row click" ${locked ? '' : 'draggable="true"'} data-link="${x.id}">
         <span class="fav"><img src="https://www.google.com/s2/favicons?domain=${esc(host(x.url))}&sz=64" alt="" onerror="this.replaceWith(document.createTextNode('${esc(x.name.slice(0, 1))}'))"></span>
-        <div class="text"><div class="title">${esc(x.name)}</div></div>
-        <button class="icon-btn" data-menu="link:${x.id}" aria-label="메뉴">${icon('more')}</button>
+        <div class="text"><div class="title">${esc(x.name)}</div>${eds(x)}</div>
+        ${locked ? '' : `<button class="icon-btn" data-menu="link:${x.id}" aria-label="메뉴">${icon('more')}</button>`}
       </div>`).join('') || '<div class="empty">링크 없음</div>'}</div></div>`;
   };
   return `<div class="top"><h1>News</h1></div>
@@ -407,9 +419,10 @@ function newsView() {
 }
 function saveNews() { ls.set('news', S.news); markDirty('news.json'); render(); }
 function linkDialog(link) {
-  let cat = link?.cat || CATS[0];
+  const cats = CATS.slice(1); // 오피니언에는 넣거나 옮길 수 없어요.
+  let cat = cats.includes(link?.cat) ? link.cat : cats[0];
   openDialog(`<h2>${link ? '링크 편집' : '링크 추가'}</h2>
-    <div class="chips">${CATS.map((c) => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="chips">${cats.map((c) => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <label class="field"><span>이름</span><input name="name" required value="${esc(link?.name || '')}"></label>
     <label class="field"><span>주소</span><input name="url" required type="url" value="${esc(link?.url || 'https://')}"></label>
     <div class="actions"><button class="btn text" value="cancel" formnovalidate>취소</button><button class="btn text" value="ok">저장</button></div>`, (f) => {
@@ -460,25 +473,24 @@ function taskView() {
             <button class="icon-btn tonal" data-done="${s.id}" aria-label="완료">${icon('check')}</button>
             <button class="icon-btn" data-menu="sec:${s.id}">${icon('more')}</button></div>`;
         }).join('')}</div>` : ''}
-        <div class="subj-foot"><button class="btn text" data-addsec="${g.task.id}">${icon('add')}섹션</button>
+        <div class="subj-foot"><span></span>
           ${g.done.length ? `<button class="btn text" style="color:var(--on-surface-variant)" data-toggledone="${g.task.id}">완료됨 ${g.done.length} ${open ? '▴' : '▾'}</button>` : ''}</div>
         ${open ? `<div class="seg">${g.done.map((s) => `<div class="row done"><div class="text"><div class="title">${esc(s.title)}</div></div>
           <button class="icon-btn" data-reopenstart="${s.id}" aria-label="다시 시작">${icon('play')}</button>
           <button class="icon-btn" data-menu="donesec:${s.id}">${icon('more')}</button></div>`).join('')}</div>` : ''}
       </div>`;
     }).join('')}
-    <button class="btn outlined wide" data-act="addSubject">${icon('add')}과목 추가</button>
-    <div class="col-title" style="margin-top:28px">체크리스트</div>
+    ${S.checks.length ? '<div class="col-title" style="margin-top:28px">체크리스트</div>' : ''}
     ${S.checks.length ? `<div class="seg">${S.checks.map((c) => {
       const due = dueLabel(c.due);
       return `<div class="row"><button class="checkbox" data-check="${c.id}" aria-label="완료"></button>
         <div class="text"><div class="title" style="font-size:15px">${esc(c.title)}</div>${due ? `<div class="sub ${due.includes('지남') ? 'overdue' : ''}">${due}</div>` : ''}</div>
         <button class="icon-btn" data-menu="check:${c.id}">${icon('more')}</button></div>`;
-    }).join('')}</div>` : ''}
-    <button class="btn text" data-act="addCheck">${icon('add')}추가</button>`;
+    }).join('')}</div>` : ''}`;
 
   return `<div class="top"><h1>Task</h1><button class="icon-btn" data-act="refresh" title="새로고침">${icon('sync')}</button></div>
-    <div class="cols task"><div>${left}</div><div>${recordsView(now)}</div></div>`;
+    <div class="cols task"><div>${left}</div><div>${recordsView(now)}</div></div>
+    <button class="fab" data-act="add" aria-label="추가">${icon('add')}</button>`;
 }
 
 function recordsView(now) {
@@ -659,7 +671,7 @@ const findSec = (id) => { for (const g of S.groups) { const s = [...g.sections, 
 document.addEventListener('click', (e) => {
   const m = $('#menu');
   if (!m.hidden && !m.contains(e.target)) { m.hidden = true; if (!e.target.closest('[data-menu]')) return; }
-  const el = e.target.closest('[data-tab],[data-act],[data-menu],[data-start],[data-done],[data-addsec],[data-toggledone],[data-reopenstart],[data-check],[data-dday],[data-rec],[data-link],.day-col');
+  const el = e.target.closest('[data-tab],[data-act],[data-menu],[data-start],[data-done],[data-toggledone],[data-reopenstart],[data-check],[data-dday],[data-rec],[data-link],.day-col');
   if (!el) return;
   const d = el.dataset;
   if (d.tab != null) { S.tab = +d.tab; ls.set('tab', S.tab); calScrolled = false; $('#view').scrollTop = 0; render(); return; }
@@ -667,7 +679,6 @@ document.addEventListener('click', (e) => {
   if (d.act) return action(d.act);
   if (d.start) { const [g, s] = findSec(d.start); if (s) startTimer({ task: g.task.title, section: s.title, listId: s.listId, taskId: s.id }); return; }
   if (d.done) { const [, s] = findSec(d.done); if (s) taskOp(() => completeTask(s), `${s.title} 완료`); return; }
-  if (d.addsec) { const g = S.groups.find((x) => x.task.id === d.addsec); textDialog('섹션 추가', '', '이름', (v) => taskOp(() => addSection(g, v))); return; }
   if (d.toggledone) { S.openDone[d.toggledone] = !S.openDone[d.toggledone]; render(); return; }
   if (d.reopenstart) {
     const [g, s] = findSec(d.reopenstart);
@@ -677,6 +688,7 @@ document.addEventListener('click', (e) => {
   if (d.check) { const c = S.checks.find((x) => x.id === d.check); if (c) taskOp(() => completeTask(c), `${c.title} 완료`); return; }
   if (d.dday) return ddayDialog(S.plan.ddays.find((x) => x.id === d.dday));
   if (d.rec) { const r = S.records.find((x) => x.id === d.rec); if (r) recordDialog(r); return; }
+  if (d.link && e.target.closest('a.ed')) return;
   if (d.link) { const l = (S.news || []).find((x) => String(x.id) === d.link); if (l) window.open(l.url, '_blank', 'noopener'); return; }
   if (d.day && !e.target.closest('.ev')) {
     const r = el.getBoundingClientRect();
@@ -696,9 +708,7 @@ function action(act) {
     case 'pause': return pauseTimer();
     case 'resume': return resumeTimer();
     case 'complete': return completeTimer();
-    case 'addSubject': return textDialog('과목 추가', '', '과목 이름', (v) => taskOp(() => addSubject(v)));
-    case 'addCheck': return textDialog('체크리스트 추가', '', '할 일', (v, f) => taskOp(() => addCheck(v, f.due.value || null)),
-      '<label class="field"><span>기한 (없어도 돼요)</span><input name="due" type="date"></label>');
+    case 'add': return addDialog();
     case 'addDday': return ddayDialog(null);
     case 'editGoal': return openDialog(`<h2>하루 목표</h2><div class="timepair">
         <label class="field"><span>시간</span><input name="h" type="number" min="0" max="24" value="${Math.floor(S.plan.goal / 60)}"></label>
@@ -710,6 +720,36 @@ function action(act) {
     case 'calNext': S.calStart += 7 * DAY; return render();
     case 'calToday': S.calStart = null; calScrolled = false; return render();
   }
+}
+
+// + 하나로 섹션·과목·체크리스트를 넣어요.
+function addDialog() {
+  let kind = S.groups.length ? 'sec' : 'subj';
+  let subj = S.groups[0]?.task.id;
+  const kinds = [['sec', '섹션'], ['subj', '과목'], ['check', '체크리스트']];
+  openDialog(`<h2>추가</h2>
+    <div class="chips" id="kinds">${kinds.map(([k, l]) => `<button type="button" class="chip" data-kind="${k}" ${k === 'sec' && !S.groups.length ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+    <label class="field"><span id="nameLabel"></span><input name="v" required></label>
+    <div id="secBox"><div class="muted" style="margin:4px">어느 과목에?</div>
+      <div class="chips">${S.groups.map((g) => `<button type="button" class="chip" data-subj="${g.task.id}">${esc(g.task.title)}</button>`).join('')}</div></div>
+    <label class="field" id="dueBox"><span>기한 (없어도 돼요)</span><input name="due" type="date"></label>
+    <div class="actions"><button class="btn text" value="cancel" formnovalidate>취소</button><button class="btn text" value="ok">추가</button></div>`, (f) => {
+    const v = f.v.value.trim(); if (!v) return false;
+    if (kind === 'subj') taskOp(() => addSubject(v));
+    else if (kind === 'check') taskOp(() => addCheck(v, f.due.value || null));
+    else { const g = S.groups.find((x) => x.task.id === subj); if (!g) return false; taskOp(() => addSection(g, v)); }
+  }, (form) => {
+    const sync = () => {
+      form.querySelectorAll('[data-kind]').forEach((b) => b.classList.toggle('on', b.dataset.kind === kind));
+      form.querySelectorAll('[data-subj]').forEach((b) => b.classList.toggle('on', b.dataset.subj === subj));
+      $('#nameLabel', form).textContent = { sec: '섹션 이름 (예: 1단원)', subj: '과목 이름', check: '할 일' }[kind];
+      $('#secBox', form).hidden = kind !== 'sec';
+      $('#dueBox', form).hidden = kind !== 'check';
+    };
+    form.querySelectorAll('[data-kind]').forEach((b) => b.onclick = () => { kind = b.dataset.kind; sync(); form.v.focus(); });
+    form.querySelectorAll('[data-subj]').forEach((b) => b.onclick = () => { subj = b.dataset.subj; sync(); });
+    sync();
+  });
 }
 
 function ddayDialog(dd) {
@@ -778,6 +818,7 @@ document.addEventListener('drop', (e) => {
   e.preventDefault();
   const from = S.news.findIndex((x) => String(x.id) === dragLink), to = S.news.findIndex((x) => String(x.id) === r.dataset.link);
   if (from < 0 || to < 0 || from === to) return;
+  if (S.news[from].cat === CATS[0] || S.news[to].cat === CATS[0]) return; // 오피니언은 고정
   const [item] = S.news.splice(from, 1);
   item.cat = S.news[to > from ? to - 1 : to]?.cat ?? item.cat;
   S.news.splice(S.news.findIndex((x) => String(x.id) === r.dataset.link), 0, item);
