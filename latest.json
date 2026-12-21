@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "notes": "News 북마크 구글 계정 동기화, 태블릿 화면 폭",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-8.apk"
+  "versionCode": 9,
+  "versionName": "1.8",
+  "notes": "PC 웹 버전과 동기화(공부 기록·D-day·News), 태블릿 화면(왼쪽 메뉴, 두 칸)",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-9.apk"
 }
