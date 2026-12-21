@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "notes": "+ 버튼 하나로 과목·섹션·체크리스트 추가, 오피니언 사설 제목 표시, 오피니언 고정",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-10.apk"
+  "versionCode": 11,
+  "versionName": "1.10",
+  "notes": "오늘 탭은 매일 새로 시작(오늘 기한·기한 없는 섹션만), 매주 할 일은 그날 하나씩 등록",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-11.apk"
 }

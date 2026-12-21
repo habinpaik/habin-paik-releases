@@ -460,7 +460,10 @@ function taskView() {
         ? `<button class="btn tonal" data-act="pause">${icon('pause')}일시정지</button>`
         : `<button class="btn tonal" data-act="resume">${icon('play')}다시 시작</button>`}
         <button class="btn filled" data-act="complete">${icon('check')}완료</button></div></div>` : ''}
-    ${S.groups.map((g) => {
+    ${S.groups.map((g0) => {
+      // 오늘 탭은 매일 새로 시작해요: 기한이 오늘이거나 없는 섹션만. 지난 건 기록에 남아요.
+      const tk = dayKey(Date.now()), vis = (x) => !x.due || x.due === tk;
+      const g = { ...g0, sections: g0.sections.filter(vis), done: g0.done.filter(vis) };
       const open = S.openDone[g.task.id];
       const st = subjTotal(g.task.title);
       return `<div class="subject"><div class="col-title"><span class="grow">${esc(g.task.title)}</span><span class="meta">${st ? hm(st) : ''}</span>
