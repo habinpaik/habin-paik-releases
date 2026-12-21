@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "1.11",
-  "notes": "완료 → 정지(기록만 저장, 체크는 직접), 탭 순서 오늘·기록·자동화",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-12.apk"
+  "versionCode": 13,
+  "versionName": "1.12",
+  "notes": "캘린더 확대·축소를 손가락 위치 기준으로",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-13.apk"
 }
