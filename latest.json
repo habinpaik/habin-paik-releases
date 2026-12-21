@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6",
-  "notes": "과목 이름을 작은 제목으로, 섹션이 바로 아래 쌓임. 체크리스트 별도 목록. 새로 고침 버튼 없애고 자동. 이름 같은 섹션 중복 선택 수정",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-7.apk"
+  "versionCode": 8,
+  "versionName": "1.7",
+  "notes": "News 북마크 구글 계정 동기화, 태블릿 화면 폭",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-8.apk"
 }
