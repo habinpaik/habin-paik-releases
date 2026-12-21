@@ -398,18 +398,25 @@ function newsView() {
   const host = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
   const PAPERS = { 'chosun.com': 'chosun', 'joongang.co.kr': 'joongang', 'donga.com': 'donga', 'khan.co.kr': 'khan', 'hani.co.kr': 'hani', 'hankookilbo.com': 'hankook', 'hankyung.com': 'hankyung' };
   const paper = (u) => { const h = host(u); const k = Object.keys(PAPERS).find((d) => h === d || h.endsWith('.' + d)); return k && PAPERS[k]; };
-  const todayKey = new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' });
   const eds = (x) => (S.editorials[paper(x.url)] || []).map((e) => {
-    const old = new Date(e.time).toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }) !== todayKey;
-    return `<a class="ed ${old ? 'old' : ''}" href="${esc(e.u)}" target="_blank" rel="noopener">${esc(e.t)}</a>`;
+    const old = Date.now() - e.time > 24 * 3600000; // 사설은 전날 저녁에 올라와서, 하루 넘게 지난 것만 흐리게
+    return `<div class="ed ${old ? 'old' : ''}">${esc(e.t)}</div>`;
   }).join('');
   const col = (c) => {
     const l = links.filter((x) => x.cat === c);
     const locked = c === CATS[0]; // 오피니언은 고정이에요.
+    if (c === CATS[2]) { // 지면보기는 타일
+      return `<div><div class="col-title">${esc(c)}</div><div class="tiles">${l.map((x) => `
+        <div class="tile" draggable="true" data-link="${x.id}">
+          <span class="fav big"><img src="https://www.google.com/s2/favicons?domain=${esc(host(x.url))}&sz=64" alt="" onerror="this.replaceWith(document.createTextNode('${esc(x.name.slice(0, 1))}'))"></span>
+          <div class="title">${esc(x.name)}</div>
+          <button class="icon-btn" data-menu="link:${x.id}" aria-label="메뉴">${icon('more')}</button>
+        </div>`).join('') || '<div class="empty">링크 없음</div>'}</div></div>`;
+    }
     return `<div><div class="col-title">${esc(c)}</div><div class="seg" data-cat="${esc(c)}">${l.map((x) => `
       <div class="row click" ${locked ? '' : 'draggable="true"'} data-link="${x.id}">
         <span class="fav"><img src="https://www.google.com/s2/favicons?domain=${esc(host(x.url))}&sz=64" alt="" onerror="this.replaceWith(document.createTextNode('${esc(x.name.slice(0, 1))}'))"></span>
-        <div class="text"><div class="title">${esc(x.name)}</div>${eds(x)}</div>
+        <div class="text"><div class="title">${esc(x.name)}</div>${locked ? eds(x) : ''}</div>
         ${locked ? '' : `<button class="icon-btn" data-menu="link:${x.id}" aria-label="메뉴">${icon('more')}</button>`}
       </div>`).join('') || '<div class="empty">링크 없음</div>'}</div></div>`;
   };
@@ -420,10 +427,10 @@ function newsView() {
 }
 function saveNews() { ls.set('news', S.news); markDirty('news.json'); render(); }
 function linkDialog(link) {
-  const cats = CATS.slice(1); // 오피니언에는 넣거나 옮길 수 없어요.
+  const cats = CATS.slice(1); // 오피니언에는 넣거나 옮길 수 없어요. 새 링크는 뉴스에 들어가요.
   let cat = cats.includes(link?.cat) ? link.cat : cats[0];
   openDialog(`<h2>${link ? '링크 편집' : '링크 추가'}</h2>
-    <div class="chips">${cats.map((c) => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="chips" ${link ? '' : 'hidden'}>${cats.map((c) => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <label class="field"><span>이름</span><input name="name" required value="${esc(link?.name || '')}"></label>
     <label class="field"><span>주소</span><input name="url" required type="url" value="${esc(link?.url || 'https://')}"></label>
     <div class="actions"><button class="btn text" value="cancel" formnovalidate>취소</button><button class="btn text" value="ok">저장</button></div>`, (f) => {
@@ -692,7 +699,6 @@ document.addEventListener('click', (e) => {
   if (d.check) { const c = S.checks.find((x) => x.id === d.check); if (c) taskOp(() => completeTask(c), `${c.title} 완료`); return; }
   if (d.dday) return ddayDialog(S.plan.ddays.find((x) => x.id === d.dday));
   if (d.rec) { const r = S.records.find((x) => x.id === d.rec); if (r) recordDialog(r); return; }
-  if (d.link && e.target.closest('a.ed')) return;
   if (d.link) { const l = (S.news || []).find((x) => String(x.id) === d.link); if (l) window.open(l.url, '_blank', 'noopener'); return; }
   if (d.day && !e.target.closest('.ev')) {
     const r = el.getBoundingClientRect();

@@ -167,6 +167,14 @@ dialog .actions .left { margin-right: auto; }
 .empty { color: var(--on-surface-variant); padding: 16px 4px; }
 [hidden] { display: none !important; }
 .ed { display: block; font-size: 12px; color: var(--on-surface-variant); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
-.ed:hover { text-decoration: underline; }
 .ed.old { opacity: .6; }
 .row .text .ed:last-child { margin-bottom: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tile { position: relative; background: var(--sc); border-radius: 20px; padding: 16px; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; }
+.tile:hover { background: var(--sc-high); }
+.tile .title { font-weight: 500; font-size: 14px; margin-top: 16px; }
+.tile .icon-btn { position: absolute; top: 6px; right: 6px; }
+.tile.dragging { opacity: .4; }
+.tile.drop { box-shadow: inset 2px 0 0 var(--primary); }
+.fav.big { width: 40px; height: 40px; }
+.fav.big img { width: 24px; height: 24px; }
