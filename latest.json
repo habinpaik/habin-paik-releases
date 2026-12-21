@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "notes": "완료만 남김, 기록에서 섹션 바꾸기/휴지통, 분·초 표시, 과목별·날짜별, 매주 항상 등록, 오늘 탭, 체크리스트(기한), 캘린더에서 공부 기록 추가·수정, 끌어놓기 삭제",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-6.apk"
+  "versionCode": 7,
+  "versionName": "1.6",
+  "notes": "과목 이름을 작은 제목으로, 섹션이 바로 아래 쌓임. 체크리스트 별도 목록. 새로 고침 버튼 없애고 자동. 이름 같은 섹션 중복 선택 수정",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-7.apk"
 }
