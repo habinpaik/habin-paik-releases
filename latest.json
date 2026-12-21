@@ -1,0 +1,6 @@
+{
+  "versionCode": 2,
+  "versionName": "1.1",
+  "notes": "업데이트 기능 추가: 이제 새 버전이 나오면 앱에서 바로 설치할 수 있어요.",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-2.apk"
+}
