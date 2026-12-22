@@ -402,14 +402,18 @@ function newsView() {
     const old = Date.now() - e.time > 24 * 3600000; // 사설은 전날 저녁에 올라와서, 하루 넘게 지난 것만 흐리게
     return `<div class="ed ${old ? 'old' : ''}">${esc(e.t)}</div>`;
   }).join('');
+  const paperTitle = (n) => n.replace(/\s*지면\s*보기\s*$/, '') || n;
+  const shortHost = (h) => { const p = h.split('.'); return p.slice(-(p.length >= 3 && ['co', 'or', 'go', 'ne', 'com'].includes(p[p.length - 2]) ? 3 : 2)).join('.'); };
+  const monoColor = (h) => ['#3F51B5', '#00796B', '#C62828', '#6A1B9A', '#2E7D32', '#EF6C00', '#37474F', '#1565C0'][(([...h].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0) % 8) + 8) % 8];
   const col = (c) => {
     const l = links.filter((x) => x.cat === c);
     const locked = c === CATS[0]; // 오피니언은 고정이에요.
     if (c === CATS[2]) { // 지면보기는 타일
       return `<div><div class="col-title">${esc(c)}</div><div class="tiles">${l.map((x) => `
         <div class="tile" draggable="true" data-link="${x.id}">
-          <span class="fav big"><img src="https://www.google.com/s2/favicons?domain=${esc(host(x.url))}&sz=64" alt="" onerror="this.replaceWith(document.createTextNode('${esc(x.name.slice(0, 1))}'))"></span>
-          <div class="title">${esc(x.name)}</div>
+          <div class="logo" style="--mono:${monoColor(host(x.url))}"><span>${esc(paperTitle(x.name).replace(/^The /, '').slice(0, 1))}</span><img src="https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${esc(host(x.url))}&size=256" alt="" onload="this.parentNode.classList.add('ok')" onerror="if(!this.dataset.f){this.dataset.f=1;this.classList.add('small');this.src='https://www.google.com/s2/favicons?domain=${esc(host(x.url))}&sz=128'}else this.remove()"></div>
+          <div class="title">${esc(paperTitle(x.name))}</div>
+          <div class="sub">${esc(shortHost(host(x.url)))}</div>
           <button class="icon-btn" data-menu="link:${x.id}" aria-label="메뉴">${icon('more')}</button>
         </div>`).join('') || '<div class="empty">링크 없음</div>'}</div></div>`;
     }

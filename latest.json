@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "1.14",
-  "notes": "캘린더 '공부' 버튼 이름을 'Task'로",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-15.apk"
+  "versionCode": 16,
+  "versionName": "1.15",
+  "notes": "지면보기 타일을 큰 로고 카드로 새로 디자인했어요",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-16.apk"
 }
