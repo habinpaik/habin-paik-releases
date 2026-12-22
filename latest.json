@@ -1,6 +1,6 @@
 {
-  "versionCode": 17,
-  "versionName": "1.16",
-  "notes": "지면보기: 진짜 신문 로고, 한국일보 추가, 순서 정리, 고정",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-17.apk"
+  "versionCode": 18,
+  "versionName": "1.17",
+  "notes": "지면보기: 7개 신문 제호, 크기 맞춤",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-18.apk"
 }
