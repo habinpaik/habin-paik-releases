@@ -170,17 +170,16 @@ dialog .actions .left { margin-right: auto; }
 .ed.old { opacity: .6; }
 .row .text .ed:last-child { margin-bottom: 6px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.tile { position: relative; background: var(--sc); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; cursor: pointer; }
+.tile { position: relative; background: var(--sc); border-radius: 24px; padding: 10px; display: flex; flex-direction: column; cursor: pointer; }
 .tile:hover { background: var(--sc-high); }
-.tile .title { font-weight: 500; font-size: 16px; margin: 12px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tile .sub { font-size: 12px; color: var(--on-surface-variant); margin: 0 2px; }
-.tile .logo { height: 76px; border-radius: 16px; background: var(--mono); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
-.tile .logo span { color: #fff; font-size: 24px; font-weight: 700; }
-.tile .logo img { position: absolute; width: 52px; height: 52px; border-radius: 12px; opacity: 0; }
-.tile .logo img.small { width: 40px; height: 40px; }
-.tile .logo.ok { background: #fff; }
-.tile .logo.ok span { display: none; }
-.tile .logo.ok img { opacity: 1; }
+.tile .title { font-weight: 500; font-size: 16px; margin: 10px 6px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .logo { height: 84px; border-radius: 16px; background: #fff; display: flex; flex-direction: column; justify-content: space-evenly; padding: 6px 12px; box-sizing: border-box; }
+.tile .lg { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; color: #111; }
+.tile .lg b { font-weight: 900; font-size: 16px; }
+.tile .lg img.word { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tile .lg img.ico { position: absolute; height: 100%; max-height: 52px; opacity: 0; border-radius: 10px; }
+.tile .lg.ok b { visibility: hidden; }
+.tile .lg.ok img.ico { opacity: 1; }
 .tile .icon-btn { position: absolute; top: 6px; right: 6px; }
 .tile.dragging { opacity: .4; }
 .tile.drop { box-shadow: inset 2px 0 0 var(--primary); }

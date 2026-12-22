@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "1.15",
-  "notes": "지면보기 타일을 큰 로고 카드로 새로 디자인했어요",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-16.apk"
+  "versionCode": 17,
+  "versionName": "1.16",
+  "notes": "지면보기: 진짜 신문 로고, 한국일보 추가, 순서 정리, 고정",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-17.apk"
 }

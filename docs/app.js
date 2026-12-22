@@ -403,18 +403,26 @@ function newsView() {
     return `<div class="ed ${old ? 'old' : ''}">${esc(e.t)}</div>`;
   }).join('');
   const paperTitle = (n) => n.replace(/\s*지면\s*보기\s*$/, '') || n;
-  const shortHost = (h) => { const p = h.split('.'); return p.slice(-(p.length >= 3 && ['co', 'or', 'go', 'ne', 'com'].includes(p[p.length - 2]) ? 3 : 2)).join('.'); };
-  const monoColor = (h) => ['#3F51B5', '#00796B', '#C62828', '#6A1B9A', '#2E7D32', '#EF6C00', '#37474F', '#1565C0'][(([...h].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 0) % 8) + 8) % 8];
+  // 지면보기는 고정이에요(누르면 열리기만). 로고는 넣어 둔 제호 → 사이트 아이콘 → 이름 글자 순서.
+  const BUNDLED = { nytimes: 'logos/nyt.png', 'wsj.com': 'logos/wsj.png' };
+  const one = (site, name) => {
+    const b = Object.keys(BUNDLED).find((k) => site.includes(k));
+    if (b) return `<div class="lg"><img class="word" src="${BUNDLED[b]}" alt="${esc(name)}"></div>`;
+    return `<div class="lg"><b>${esc(name)}</b><img class="ico" src="https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${esc(site)}&size=256" alt="" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></div>`;
+  };
+  const logoOf = (x) => {
+    const h = host(x.url);
+    if (h.includes('pressreader.com') && !h.includes('nytimes')) return [['www.donga.com', '동아'], ['www.khan.co.kr', '경향'], ['www.hani.co.kr', '한겨레']].map(([s, n]) => one(s, n)).join('');
+    return one(h.includes('hankyung') ? 'www.hankyung.com' : h, paperTitle(x.name));
+  };
   const col = (c) => {
     const l = links.filter((x) => x.cat === c);
     const locked = c === CATS[0]; // 오피니언은 고정이에요.
     if (c === CATS[2]) { // 지면보기는 타일
       return `<div><div class="col-title">${esc(c)}</div><div class="tiles">${l.map((x) => `
-        <div class="tile" draggable="true" data-link="${x.id}">
-          <div class="logo" style="--mono:${monoColor(host(x.url))}"><span>${esc(paperTitle(x.name).replace(/^The /, '').slice(0, 1))}</span><img src="https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${esc(host(x.url))}&size=256" alt="" onload="this.parentNode.classList.add('ok')" onerror="if(!this.dataset.f){this.dataset.f=1;this.classList.add('small');this.src='https://www.google.com/s2/favicons?domain=${esc(host(x.url))}&sz=128'}else this.remove()"></div>
+        <div class="tile" data-link="${x.id}">
+          <div class="logo">${logoOf(x)}</div>
           <div class="title">${esc(paperTitle(x.name))}</div>
-          <div class="sub">${esc(shortHost(host(x.url)))}</div>
-          <button class="icon-btn" data-menu="link:${x.id}" aria-label="메뉴">${icon('more')}</button>
         </div>`).join('') || '<div class="empty">링크 없음</div>'}</div></div>`;
     }
     return `<div><div class="col-title">${esc(c)}</div><div class="seg" data-cat="${esc(c)}">${l.map((x) => `
@@ -431,10 +439,10 @@ function newsView() {
 }
 function saveNews() { ls.set('news', S.news); markDirty('news.json'); render(); }
 function linkDialog(link) {
-  const cats = CATS.slice(1); // 오피니언에는 넣거나 옮길 수 없어요. 새 링크는 뉴스에 들어가요.
+  const cats = [CATS[1]]; // 오피니언·지면보기는 고정이라 링크는 뉴스에만 넣어요.
   let cat = cats.includes(link?.cat) ? link.cat : cats[0];
   openDialog(`<h2>${link ? '링크 편집' : '링크 추가'}</h2>
-    <div class="chips" ${link ? '' : 'hidden'}>${cats.map((c) => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    <div class="chips" hidden>${cats.map((c) => `<button type="button" class="chip ${c === cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <label class="field"><span>이름</span><input name="name" required value="${esc(link?.name || '')}"></label>
     <label class="field"><span>주소</span><input name="url" required type="url" value="${esc(link?.url || 'https://')}"></label>
     <div class="actions"><button class="btn text" value="cancel" formnovalidate>취소</button><button class="btn text" value="ok">저장</button></div>`, (f) => {
@@ -832,7 +840,7 @@ document.addEventListener('drop', (e) => {
   e.preventDefault();
   const from = S.news.findIndex((x) => String(x.id) === dragLink), to = S.news.findIndex((x) => String(x.id) === r.dataset.link);
   if (from < 0 || to < 0 || from === to) return;
-  if (S.news[from].cat === CATS[0] || S.news[to].cat === CATS[0]) return; // 오피니언은 고정
+  if ([CATS[0], CATS[2]].includes(S.news[from].cat) || [CATS[0], CATS[2]].includes(S.news[to].cat)) return; // 오피니언·지면보기는 고정
   const [item] = S.news.splice(from, 1);
   item.cat = S.news[to > from ? to - 1 : to]?.cat ?? item.cat;
   S.news.splice(S.news.findIndex((x) => String(x.id) === r.dataset.link), 0, item);
