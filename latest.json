@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "1.20",
-  "notes": "사설: 한겨레 칼럼 제외, 중앙은 사설 페이지에서 직접",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-21.apk"
+  "versionCode": 22,
+  "versionName": "1.21",
+  "notes": "사설: 모든 신문에 같은 규칙(가장 최신 출처 선택, 칼럼 제외)",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-22.apk"
 }
