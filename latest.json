@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "1.23",
-  "notes": "사설: 신문사 사설 전용 페이지에서 가장 최근 호를 개수 그대로",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-24.apk"
+  "versionCode": 25,
+  "versionName": "1.24",
+  "notes": "지면보기: 동아·경향·한겨레 따로",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-25.apk"
 }
