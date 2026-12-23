@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "1.19",
-  "notes": "중앙 로고 크기 줄임",
-  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-20.apk"
+  "versionCode": 21,
+  "versionName": "1.20",
+  "notes": "사설: 한겨레 칼럼 제외, 중앙은 사설 페이지에서 직접",
+  "apk": "https://raw.githubusercontent.com/habinpaik/habin-paik-releases/main/apk/HabinPaik-21.apk"
 }
