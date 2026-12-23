@@ -406,7 +406,7 @@ function newsView() {
   // 지면보기는 고정이에요(누르면 열리기만). 로고는 넣어 둔 제호 → 사이트 아이콘 → 이름 글자 순서.
   const BUNDLED = { nytimes: 'logos/nyt.png', 'wsj.com': 'logos/wsj.png', 'chosun.com': 'logos/chosun.png', 'joongang.co.kr': 'logos/joongang.png', 'donga.com': 'logos/donga.png', 'khan.co.kr': 'logos/khan.png', 'hani.co.kr': 'logos/hani.png', 'hankookilbo.com': 'logos/hankook.png', 'hankyung.com': 'logos/hankyung.png' };
   // 로고 글자 높이를 u에 맞춰요(칸보다 길면 줄여요). 프레스리더 칸(stacked)은 넓이가 비슷해 보이게 맞춰요.
-  const LETTER = { 'joongang.co.kr': 0.47, nytimes: 0.8 };
+  const LETTER = { 'joongang.co.kr': 0.72, nytimes: 0.8 };
   const one = (site, name, u = 20, stacked = false) => {
     const b = Object.keys(BUNDLED).find((k) => site.includes(k));
     const f = LETTER[Object.keys(LETTER).find((k) => site.includes(k))] || 1;
